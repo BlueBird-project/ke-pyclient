@@ -407,7 +407,7 @@ class KEClientBase(BaseModel):
             result_bindings = ki.handler(ki_id, bindings, requesting_kb_id)
             t = time_utils.current_timestamp() - current_ts
             if t > 15000:
-                logging.warning(f"Long KI ({ki_id}:{ki.ki_type}) response from {requesting_kb_id} .")
+                logging.warning(f"Slow KI handler ({ki_id}:{ki.ki_type}) response from {requesting_kb_id} .")
             self._handle_(bindings=result_bindings, ki_id=ki_id, handle_request_id=handle_request_id,
                           ki_type=ki.ki_type, requesting_kb_id=requesting_kb_id)
             return ki_id
