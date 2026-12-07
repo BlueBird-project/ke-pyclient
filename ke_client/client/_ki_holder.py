@@ -53,7 +53,8 @@ def _verify_mismatched_bindings(ki_id: str, input_bindings, output_bindings):
 
 
 def _init_ki_kwargs(wrapper_args, params: Dict[str, inspect.Parameter]):
-    _kwargs = {k: v for k, v in {"ki_id": wrapper_args[0], "bindings": wrapper_args[1], "kb_id": wrapper_args[2]}.items() if
+    _kwargs = {k: v for k, v in
+               {"ki_id": wrapper_args[0], "bindings": wrapper_args[1], "kb_id": wrapper_args[2]}.items() if
                k in params}
     if to_json(_kwargs["bindings"]) == to_json([{}]):
         _kwargs["bindings"] = []
@@ -187,6 +188,11 @@ class KIHolder:
                 current_ts = time_utils.current_timestamp()
                 logging.info(f"POST init bindings: {ki_id}")
                 post_bindings = func(*wrapper_args, **kwargs)
+                t = time_utils.current_timestamp() - current_ts
+                if t > 5000:
+                    logging.warning(
+                        f"SLOW ({t} ms) POST KI {ki_id}, [{len(post_bindings)}] ")
+                current_ts = time_utils.current_timestamp()
 
                 ke_request_json = prepare_ke_request(bindings=post_bindings, ki=ki, call_ctx=call_ctx)
                 ki_post_response: KIPostResponse = self._client.post_ke(bindings=ke_request_json, ki_id=ki_id,
@@ -229,6 +235,11 @@ class KIHolder:
                 current_ts = time_utils.current_timestamp()
 
                 ask_bindings = func(*wrapper_args, **kwargs)
+                t = time_utils.current_timestamp() - current_ts
+                if t > 5000:
+                    logging.warning(
+                        f"SLOW ({t} ms) ASK KI {ki_id}, [{len(ask_bindings)}] ")
+                current_ts = time_utils.current_timestamp()
                 ke_request_json = prepare_ke_request(bindings=ask_bindings, ki=ki, call_ctx=call_ctx)
 
                 result_bindings: KIAskResponse = self._client.ask_ke(bindings=ke_request_json, ki_id=ki_id,
